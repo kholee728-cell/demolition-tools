@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strip-Out Debris &amp; Dumpster Calculator</title>
+<meta name="description" content="Free calculator for interior demolition (strip-out): estimate debris weight, dumpster size and count, overage tonnage and disposal cost before you bid the job.">
+<link rel="canonical" href="https://kholee728-cell.github.io/demolition-tools/en/">
+<style>
+  :root{--ink:#111;--muted:#5b6470;--line:#dfe3e8;--bg:#f7f8fa;--accent:#0b6b3a;--warn:#a33;}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:22px 18px}
+  .wrap{max-width:880px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 6px}
+  .sub{color:var(--muted);font-size:14px;margin:0}
+  main{padding:18px}
+  section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 14px}
+  h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 14px}
+  label{display:block;font-size:13px;color:var(--muted);margin:0 0 4px}
+  input,select{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:7px;font-size:15px;background:#fff}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+  th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  td input{padding:5px 6px;font-size:14px}
+  tfoot td{font-weight:700;border-bottom:none}
+  .out{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .card{border:1px solid var(--line);border-radius:9px;padding:12px}
+  .card.rec{border-color:var(--accent);box-shadow:0 0 0 2px rgba(11,107,58,.08)}
+  .card .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  .card .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+  .card .u{font-size:13px;color:var(--muted)}
+  .note{font-size:13px;color:var(--muted);margin:10px 0 0}
+  .flag{color:var(--warn);font-weight:600}
+  .cta{margin-top:14px;padding:12px 14px;border:1px dashed var(--line);border-radius:9px;font-size:14px}
+  .cta a{color:var(--accent)}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
+  .btn:hover{border-color:#bbb}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .compare{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+  .compare th,.compare td{padding:8px 6px;border-bottom:1px solid var(--line)}
+  .compare tr.best td{font-weight:700;background:#f2f8f4}
+  footer{color:var(--muted);font-size:12px;padding:0 18px 28px}
+  @media print{header,footer,.presets,.cta,.noprint{display:none}body{background:#fff}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Strip-Out Debris &amp; Dumpster Calculator</h1>
+  <p class="sub">Interior demo is weight-limited, not volume-limited. Enter what you are tearing out and see the tonnage, the containers you actually need, and what disposal will cost — before you bid.</p>
+</div></header>
+
+<main class="wrap">
+
+  <section>
+    <h2>1. Start from a preset</h2>
+    <div class="presets">
+      <button class="btn" data-preset="bath">Bath gut (80 sf)</button>
+      <button class="btn" data-preset="kitchen">Kitchen gut (150 sf)</button>
+      <button class="btn" data-preset="floor">Full floor strip (1,000 sf)</button>
+      <button class="btn" data-preset="clear">Clear</button>
+    </div>
+    <div class="grid">
+      <div><label for="jobName">Job name</label><input id="jobName" value="Unit 4B kitchen gut"></div>
+      <div><label for="area">Floor area being stripped (sf)</label><input id="area" type="number" min="0" step="1" value="150"></div>
+    </div>
+    <p class="note">Presets fill typical quantities. Every number below stays editable — replace them with your site walk.</p>
+  </section>
+
+  <section>
+    <h2>2. What comes out</h2>
+    <table id="matTable">
+      <thead><tr>
+        <th>Material</th><th class="num">Qty</th><th>Unit</th><th class="num">lb per unit</th><th class="num">Weight (lb)</th>
+      </tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><td colspan="4">Total debris weight</td><td class="num" id="rowTotal">0</td></tr></tfoot>
+    </table>
+    <p class="note">Default densities are demolition planning values, not code: drywall ≈ 2 lb/sf, tile with thinset ≈ 5 lb/sf, cabinets ≈ 18 lb/lf, laminate counter ≈ 14 lb/lf.</p>
+  </section>
+
+  <section>
+    <h2>3. Container and disposal rates</h2>
+    <div class="grid">
+      <div><label for="size">Container size</label>
+        <select id="size">
+          <option value="10">10 yard</option>
+          <option value="15">15 yard</option>
+          <option value="20" selected>20 yard</option>
+          <option value="30">30 yard</option>
+          <option value="40">40 yard</option>
+        </select></div>
+      <div><label for="price">Price per container (delivery + pickup + included tons)</label><input id="price" type="number" min="0" step="10" value="661"></div>
+      <div><label for="incl">Tons included in that price</label><input id="incl" type="number" min="0" step="0.5" value="2"></div>
+      <div><label for="overage">Overage per extra ton</label><input id="overage" type="number" min="0" step="5" value="125"></div>
+      <div><label for="bulk">Bulk density (lb per cubic yard)</label><input id="bulk" type="number" min="200" step="25" value="550"></div>
+      <div><label for="second">Cost of a second haul to swap a full box</label><input id="second" type="number" min="0" step="10" value="420"></div>
+    </div>
+    <p class="note">Defaults: 2026 US medians — 20 yd $661 (2 t included), 30 yd $825 (3 t), 40 yd $932 (4 t); overage ≈ $125/ton; mixed C&amp;D ≈ 550 lb/yd³. Replace with your hauler's quote; the hauler's included tonnage is what decides the job.</p>
+  </section>
+
+  <section>
+    <h2>4. Result</h2>
+    <div class="out">
+      <div class="card"><div class="k">Debris weight</div><div class="v" id="oWeight">0.00</div><div class="u">tons</div></div>
+      <div class="card"><div class="k">Debris volume</div><div class="v" id="oVol">0.0</div><div class="u">cubic yards</div></div>
+      <div class="card rec"><div class="k">Best value</div><div class="v" id="oCost">$0</div><div class="u" id="oPlan">—</div></div>
+      <div class="card"><div class="k">Disposal per sf</div><div class="v" id="oPerSf">$0.00</div><div class="u">quote it as its own line</div></div>
+    </div>
+
+    <table class="compare" id="cmp">
+      <thead><tr><th>Option</th><th class="num">Containers</th><th class="num">Overage tons</th><th class="num">Cost</th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <p class="note" id="insight"></p>
+    <div class="cta noprint">
+      <strong>Bidding the whole job?</strong> The Strip-Out Estimating Kit turns these numbers into a priced quote with crew days, markup and a target margin you can defend — <a href="#" rel="nofollow">see the kit</a>.
+    </div>
+  </section>
+
+  <section class="noprint">
+    <h2>How the math works</h2>
+    <p class="note" style="margin-top:0">
+      Weight = quantity × lb per unit, summed. Volume = weight ÷ bulk density. A container runs out either when the weight allowance is used up
+      or when the box is physically full. Demo debris is heavy, so a 20-yard with 2 tons included is done at about 7 cubic yards (4,000 lb ÷ 550) —
+      roughly a third of the box. That is why overage charges, not the rental price, decide whether the job makes money.
+      The comparison shows both routes: keep one box and pay the overage per ton, or bring in another box. Quote the route you choose, with the
+      overage rate written on the bid, and bill the actual tonnage at that rate.
+    </p>
+    <p class="note">Planning estimates from the inputs you enter — not an estimate of your job, and not legal, safety or tax advice. Confirm weight limits, asbestos survey requirements and facility acceptance with your hauler.</p>
+  </section>
+</main>
+<footer class="wrap">Planning tool · everything runs in your browser · nothing is uploaded or stored. · <a href="../" style="color:inherit">All tools</a></footer>
+
+<script>
+(function(){
+  "use strict";
+  var MATS = [
+    {name:"Drywall / plaster",     factor:2.0,  unit:"sf"},
+    {name:"Tile + thinset",        factor:5.0,  unit:"sf"},
+    {name:"Hardwood / laminate",   factor:2.0,  unit:"sf"},
+    {name:"Carpet + pad",          factor:0.9,  unit:"sf"},
+    {name:"Vinyl / VCT",           factor:1.5,  unit:"sf"},
+    {name:"Ceiling grid + tile",   factor:1.3,  unit:"sf"},
+    {name:"Framing / lumber wall", factor:3.5,  unit:"sf"},
+    {name:"Cabinets",              factor:18.0, unit:"lf"},
+    {name:"Countertop",            factor:14.0, unit:"lf"},
+    {name:"Fixtures / appliances", factor:120.0,unit:"ea"}
+  ];
+
+  var PRESETS = {
+    bath:    {qty:[180,180,0,0,0,80,60,16,10,5],  area:80,   size:"10", price:542, incl:1},
+    kitchen: {qty:[600,100,0,0,0,0,150,28,22,8],  area:150,  size:"20", price:661, incl:2},
+    floor:   {qty:[3000,600,1200,0,600,2400,400,0,0,0], area:1000, size:"30", price:825, incl:3},
+    clear:   {qty:[0,0,0,0,0,0,0,0,0,0],          area:0,    size:"20", price:661, incl:2}
+  };
+
+  var tbody = document.querySelector("#matTable tbody");
+  MATS.forEach(function(m,i){
+    var tr = document.createElement("tr");
+    tr.innerHTML = '<td>'+m.name+'</td>'+
+      '<td class="num"><input type="number" min="0" step="1" data-qty="'+i+'" value="0" aria-label="'+m.name+' quantity"></td>'+
+      '<td>'+m.unit+'</td>'+
+      '<td class="num"><input type="number" min="0" step="0.1" data-factor="'+i+'" value="'+m.factor+'" aria-label="'+m.name+' pounds per unit"></td>'+
+      '<td class="num" data-row="'+i+'">0</td>';
+    tbody.appendChild(tr);
+  });
+
+  function num(id){ var v=parseFloat(document.getElementById(id).value); return isFinite(v)&&v>=0?v:0; }
+  function fmt(n,d){ return n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+  function money(n){ return "$"+fmt(n,0); }
+
+  function applyPreset(key){
+    var p = PRESETS[key] || PRESETS.clear;
+    document.querySelectorAll("[data-qty]").forEach(function(inp){
+      inp.value = p.qty[parseInt(inp.getAttribute("data-qty"),10)] || 0;
+    });
+    document.getElementById("area").value = p.area;
+    document.getElementById("size").value = p.size;
+    document.getElementById("price").value = p.price;
+    document.getElementById("incl").value = p.incl;
+    calc();
+  }
+
+  function calc(){
+    var total=0;
+    MATS.forEach(function(m,i){
+      var q = parseFloat(document.querySelector('[data-qty="'+i+'"]').value)||0;
+      var f = parseFloat(document.querySelector('[data-factor="'+i+'"]').value)||0;
+      var w = Math.max(0,q)*Math.max(0,f);
+      total += w;
+      document.querySelector('[data-row="'+i+'"]').textContent = w? fmt(w,0):"0";
+    });
+    var tons = total/2000;
+    var bulk = num("bulk") || 550;
+    var vol = total/bulk;
+    document.getElementById("rowTotal").textContent = fmt(total,0);
+
+    var size = num("size"), price = num("price"), incl = num("incl");
+    var overRate = num("overage"), swapCost = num("second");
+    var area = num("area");
+
+    // Option A: as many boxes as the debris fills by volume; pay overage for the rest of the tonnage
+    var byVolume = vol>0 ? Math.ceil(vol/size) : 0;
+    var nA = Math.max(1, byVolume);
+    var overA = Math.max(0, tons - nA*incl);
+    var costA = tons>0 ? nA*price + overA*overRate : 0;
+
+    // Option B: enough boxes for the tonnage alone; no overage
+    var nB = incl>0 ? Math.max(1, Math.ceil(tons/incl)) : 1;
+    var costB = tons>0 ? nB*price : 0;
+
+    // Option C: one box, then a swap haul when it is full
+    var nC = 1;
+    var overC = Math.max(0, tons - incl);
+    var costC = tons>0 ? price + (overC>0 ? swapCost + overC*overRate : 0) : 0;
+
+    var best = "A";
+    var bestCost = costA;
+    if(costB < bestCost){ best="B"; bestCost=costB; }
+    if(costC < bestCost){ best="C"; bestCost=costC; }
+
+    var rows = [
+      {id:"A", label:"Fill "+nA+" box(es), pay overage per ton", n:nA, over:overA, cost:costA},
+      {id:"B", label:"Bring "+nB+" box(es) so the tonnage fits", n:nB, over:0, cost:costB},
+      {id:"C", label:"One box + one swap haul", n:nC, over:overC, cost:costC}
+    ];
+    var tbodyC = document.querySelector("#cmp tbody");
+    tbodyC.innerHTML = rows.map(function(r){
+      return '<tr class="'+(r.id===best?"best":"")+'"><td>'+r.label+(r.id===best?' &#10003;':'')+'</td>'+
+        '<td class="num">'+r.n+'</td><td class="num">'+fmt(r.over,1)+'</td><td class="num">'+money(r.cost)+'</td></tr>';
+    }).join("");
+
+    document.getElementById("oWeight").textContent = fmt(tons,2);
+    document.getElementById("oVol").textContent = fmt(vol,1);
+    document.getElementById("oCost").textContent = money(bestCost);
+    document.getElementById("oPlan").textContent = tons>0 ? ("option "+best+" of three") : "enter quantities";
+    document.getElementById("oPerSf").textContent = area>0 ? "$"+fmt(bestCost/area,2) : "$0.00";
+
+    var msg;
+    if(tons===0){ msg="Enter what comes out to see the tonnage and the container plan."; }
+    else if(incl>0 && tons > incl){
+      msg='<span class="flag">Weight is the binding limit.</span> '+fmt(tons,2)+' tons fills only '+fmt(vol,1)+
+          ' cubic yards in a '+size+'-yard box, but the price includes '+incl+' tons. Compare the three routes above: paying the overage at '+
+          money(overRate)+'/ton usually beats a second container on small gut jobs, and a second box usually wins on full-floor strips.';
+    } else {
+      msg='<span class="flag">Space is the binding limit here.</span> '+fmt(vol,1)+' cubic yards versus '+fmt(tons,2)+
+          ' tons — the tonnage fits inside the included allowance, so the container count is set by volume.';
+    }
+    document.getElementById("insight").innerHTML = msg;
+  }
+
+  document.querySelectorAll("[data-preset]").forEach(function(b){
+    b.addEventListener("click", function(){ applyPreset(b.getAttribute("data-preset")); });
+  });
+  document.addEventListener("input", function(e){
+    if(e.target.closest("section")) calc();
+  });
+  applyPreset("kitchen");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>철거 견적 마진 계산기 (폐기물·양중 포함)</title>
+<meta name="description" content="철거·원상복구 견적이 남는지 30초에 확인. 평수와 범위를 넣으면 예상 폐기물 톤수, 마대 수, 처리비, 양중비, 인건비를 빼서 실제 마진과 목표 마진에 맞는 평당가를 계산합니다.">
+<link rel="canonical" href="https://kholee728-cell.github.io/demolition-tools/kr/">
+<style>
+  :root{--ink:#111;--muted:#5b6470;--line:#dfe3e8;--bg:#f7f8fa;--accent:#0b6b3a;--warn:#b3261e;}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:20px 16px}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 6px;line-height:1.35}
+  .sub{color:var(--muted);font-size:14px;margin:0}
+  main{padding:16px}
+  section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px}
+  h2{font-size:13px;letter-spacing:.04em;color:var(--muted);margin:0 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px}
+  label{display:block;font-size:13px;color:var(--muted);margin:0 0 4px}
+  input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:#fff;color:inherit}
+  .hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+  .out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:12px}
+  .card.main{border-color:var(--accent);background:#f2f8f4}
+  .card .k{font-size:12px;color:var(--muted)}
+  .card .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+  .card .u{font-size:12px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
+  th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+  th{font-size:12px;color:var(--muted);font-weight:600}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  tr.sum td{font-weight:700;border-bottom:none}
+  .note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+  .bad{color:var(--warn);font-weight:700}
+  .good{color:var(--accent);font-weight:700}
+  .cta{margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:10px;font-size:13.5px}
+  footer{color:var(--muted);font-size:12px;padding:0 16px 28px}
+  @media print{header,footer,.cta,.noprint{display:none}body{background:#fff}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>철거 견적, 이 가격이면 남나?</h1>
+  <p class="sub">평수와 범위만 넣으면 예상 폐기물 톤수·마대 수·처리비·양중비·인건비를 빼서 실제 마진과, 목표 마진에 맞는 평당가를 계산합니다.</p>
+</div></header>
+
+<main class="wrap">
+
+  <section>
+    <h2>1. 현장</h2>
+    <div class="grid">
+      <div><label for="type">현장 유형</label>
+        <select id="type">
+          <option value="home">주거 (아파트·빌라·주택)</option>
+          <option value="shop" selected>상가·사무실</option>
+        </select></div>
+      <div><label for="scope">철거 범위</label>
+        <select id="scope">
+          <option value="finish">마감재만 (타일·도배·장판)</option>
+          <option value="full" selected>전체 철거 (마감+설비+칸막이)</option>
+          <option value="restore">원상복구까지 (철거+복원)</option>
+        </select></div>
+      <div><label for="pyeong">면적 (평)</label><input id="pyeong" type="number" min="0" step="1" value="30"></div>
+      <div><label for="floor">층수</label>
+        <select id="floor">
+          <option value="low" selected>1~2층</option>
+          <option value="high">3층 이상</option>
+        </select></div>
+      <div><label for="elev">엘리베이터</label>
+        <select id="elev">
+          <option value="yes" selected>사용 가능</option>
+          <option value="no">없음 / 화물용 불가</option>
+        </select></div>
+      <div><label for="rate">우리 견적가 (평당, 부가세 별도)</label><input id="rate" type="number" min="0" step="5000" value="120000"></div>
+    </div>
+    <p class="hint">2026년 공개 시세: 주거 내부 철거 평당 5~15만 원, 상가·사무실 8~20만 원, 원상복구 15~35만 원(부가세 별도).</p>
+  </section>
+
+  <section>
+    <h2>2. 원가 항목 <span style="font-weight:400">(기본값은 추정치 — 우리 현장 값으로 바꾸세요)</span></h2>
+    <div class="grid">
+      <div><label for="waste">톤당 처리·운반비 (원)</label><input id="waste" type="number" min="0" step="10000" value="150000"></div>
+      <div><label for="crew">투입 인원 (명)</label><input id="crew" type="number" min="0" step="1" value="2"></div>
+      <div><label for="daypay">1인 일당 (원)</label><input id="daypay" type="number" min="0" step="10000" value="200000"></div>
+      <div><label for="days">작업 일수</label><input id="days" type="number" min="0" step="1" value="3"></div>
+      <div><label for="etc">보양·장비·소모품 (평당, 원)</label><input id="etc" type="number" min="0" step="1000" value="8000"></div>
+      <div><label for="target">목표 마진 (%)</label><input id="target" type="number" min="0" max="80" step="1" value="20"></div>
+    </div>
+    <p class="hint" id="suggest">—</p>
+  </section>
+
+  <section>
+    <h2>3. 결과</h2>
+    <div class="out">
+      <div class="card main"><div class="k">실제 마진</div><div class="v" id="oMargin">0%</div><div class="u" id="oProfit">이익 0원</div></div>
+      <div class="card"><div class="k">예상 폐기물</div><div class="v" id="oTons">0.0<span style="font-size:14px"> t</span></div><div class="u" id="oBags">마대 0장</div></div>
+      <div class="card"><div class="k">폐기물 처리비</div><div class="v" id="oWasteCost">0원</div><div class="u" id="oWasteShare">매출의 0%</div></div>
+      <div class="card"><div class="k">필요 평당가</div><div class="v" id="oNeedRate">0원</div><div class="u" id="oNeedGap">목표 마진 기준</div></div>
+    </div>
+
+    <table>
+      <thead><tr><th>항목</th><th class="n">금액</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <p class="note" id="insight"></p>
+    <div class="cta noprint">
+      <strong>이 계산을 현장마다 반복하고 싶다면</strong> — 단가표·폐기물 톤수·양중·마진·견적서까지 한 파일로 묶은 <em>철거·원상복구 견적 마진 워크북(엑셀)</em>을 준비 중입니다. 이 계산기가 무료 미리보기입니다.
+    </div>
+  </section>
+
+  <section class="noprint">
+    <h2>계산 근거</h2>
+    <p class="note" style="margin-top:0">
+      폐기물 톤수는 유형·범위별 톤/평 계수로 추정합니다(주거 마감재만 0.08, 주거 전체 0.15, 상가 전체 0.20, 원상복구 0.22 — 공개된 철거비·폐기물 비중 자료에서 역산한 추정치).
+      처리비는 톤당 시장 단가 12~22만 원(2026년, 운반 포함 업체 견적 기준), 양중 할증은 3층 이상·엘리베이터 불가 시 평당 5천~1만 원입니다.
+      한국건설자원협회 고시 중간처리단가(2026년)는 혼합건설폐기물 72,721원/톤, 폐보드류 192,887원/톤으로, 분리배출 여부가 처리비를 크게 바꿉니다.
+      5톤 이상 폐기물이 나오면 건설폐기물 처리계획서 신고 대상이므로 견적 단계에서 확인하세요.
+    </p>
+    <p class="note">이 계산기는 입력값 기반 추정 도구이며 특정 현장의 견적·법률·세무 자문이 아닙니다. 실제 톤수는 실측과 처리업체 계근표로 확정됩니다.</p>
+  </section>
+</main>
+<footer class="wrap">모든 계산은 브라우저 안에서만 실행되며 어디에도 저장·전송되지 않습니다. · <a href="../" style="color:inherit">전체 도구</a></footer>
+
+<script>
+(function(){
+  "use strict";
+  // 톤/평 추정 계수 (유형 × 범위)
+  var TON_PER_PYEONG = {
+    home: {finish:0.08, full:0.15, restore:0.17},
+    shop: {finish:0.10, full:0.20, restore:0.22}
+  };
+
+  function val(id){ var v=parseFloat(document.getElementById(id).value); return isFinite(v)&&v>=0?v:0; }
+  function won(n){ return Math.round(n).toLocaleString("ko-KR")+"원"; }
+  function pct(n){ return (Math.round(n*10)/10).toFixed(1)+"%"; }
+
+  function suggestDays(p){
+    var type=document.getElementById("type").value;
+    var per = type==="shop" ? 10 : 12;          // 하루 처리 평수(2인 기준 추정)
+    return Math.max(1, Math.round(p/per));
+  }
+
+  function calc(){
+    var type=document.getElementById("type").value;
+    var scope=document.getElementById("scope").value;
+    var p=val("pyeong");
+    var high=document.getElementById("floor").value==="high";
+    var elev=document.getElementById("elev").value==="yes";
+    var rate=val("rate");
+    var wasteRate=val("waste");
+    var crew=val("crew");
+    var daypay=val("daypay");
+    var days=val("days");
+    var etcRate=val("etc");
+    var target=val("target")/100;
+
+    // 제안 일수 안내
+    var sd=suggestDays(p);
+    document.getElementById("suggest").textContent = p>0
+      ? ("면적 기준 제안: " + crew + "명 · " + sd + "일 (하루 " + (type==="shop"?10:12) + "평 기준 추정). 현장 여건에 맞게 고치세요.")
+      : "면적을 넣으면 제안 일수를 표시합니다.";
+
+    var tons = p * TON_PER_PYEONG[type][scope];
+    var bags = Math.ceil(tons*50);                      // 20kg 마대 환산
+
+    var revenue = rate*p;
+    var wasteCost = tons*wasteRate;
+    var liftPerPyeong = high ? (elev?5000:10000) : 0;   // 3층 이상 할증
+    var liftCost = liftPerPyeong*p;
+    var labor = crew*daypay*days;
+    var etc = etcRate*p;
+    var cost = wasteCost+liftCost+labor+etc;
+    var profit = revenue-cost;
+    var margin = revenue>0 ? profit/revenue : 0;
+
+    document.getElementById("oMargin").textContent = revenue>0 ? pct(margin*100) : "—";
+    document.getElementById("oProfit").textContent = revenue>0 ? ("이익 "+won(profit)) : "견적가를 입력하세요";
+    document.getElementById("oTons").innerHTML = tons.toFixed(1)+'<span style="font-size:14px"> t</span>';
+    document.getElementById("oBags").textContent = "20kg 마대 "+bags.toLocaleString("ko-KR")+"장 환산";
+    document.getElementById("oWasteCost").textContent = won(wasteCost);
+    document.getElementById("oWasteShare").textContent = revenue>0 ? ("매출의 "+pct(wasteCost/revenue*100)) : "—";
+
+    var needRevenue = (1-target)>0 ? cost/(1-target) : cost;
+    var needRate = p>0 ? needRevenue/p : 0;
+    document.getElementById("oNeedRate").textContent = p>0 ? won(needRate) : "—";
+    document.getElementById("oNeedGap").textContent = p>0
+      ? ("현재 "+won(rate)+" · "+(needRate>rate? "▲ "+won(needRate-rate)+" 부족" : "여유 "+won(rate-needRate)))
+      : "목표 마진 "+Math.round(target*100)+"% 기준";
+
+    var rows=[
+      ["매출 (평당 "+won(rate)+" × "+p+"평)", revenue],
+      ["폐기물 처리·운반 ("+tons.toFixed(1)+"t × "+won(wasteRate)+")", -wasteCost],
+      ["양중 할증 ("+(liftPerPyeong?won(liftPerPyeong)+"/평":"없음")+")", -liftCost],
+      ["인건비 ("+crew+"명 × "+won(daypay)+" × "+days+"일)", -labor],
+      ["보양·장비·소모품 (평당 "+won(etcRate)+")", -etc]
+    ];
+    var html=rows.map(function(r,i){
+      var v=Math.round(r[1]);
+      return "<tr"+(i===0?"":'')+"><td>"+r[0]+"</td><td class='n'>"+(v<0?"-":"")+won(Math.abs(v))+"</td></tr>";
+    }).join("");
+    html+="<tr class='sum'><td>총원가</td><td class='n'>"+won(cost)+"</td></tr>";
+    html+="<tr class='sum'><td>이익</td><td class='n "+(profit<0?"bad":"good")+"'>"+won(profit)+"</td></tr>";
+    document.getElementById("rows").innerHTML=html;
+
+    var msg;
+    if(p===0 || revenue===0){ msg="면적과 견적가를 넣으면 마진이 계산됩니다."; }
+    else if(profit<0){
+      msg='<span class="bad">이 견적은 손해입니다.</span> 폐기물 처리비('+won(wasteCost)+')와 인건비('+won(labor)+')가 매출을 넘습니다. 목표 마진 '+Math.round(target*100)+'%를 맞추려면 평당 '+won(needRate)+' 이상이어야 합니다.';
+    } else if(margin<target){
+      msg='<span class="bad">목표 마진에 못 미칩니다.</span> 현재 '+pct(margin*100)+'인데, '+Math.round(target*100)+'%를 맞추려면 평당 '+won(needRate)+'('+(needRate-rate>0?"+"+won(needRate-rate):"")+')가 필요합니다. 폐기물 분리배출로 톤당 단가를 낮추면 필요한 인상폭이 줄어듭니다.';
+    } else {
+      msg='<span class="good">목표 마진을 넘습니다.</span> 폐기물이 매출의 '+pct(wasteCost/revenue*100)+'를 차지합니다(통상 20~40%). 분리배출·양중 계획을 견적서에 항목으로 적어 두면 나중에 톤수가 늘어도 근거가 남습니다.';
+    }
+    document.getElementById("insight").innerHTML=msg;
+  }
+
+  document.addEventListener("input", function(e){ if(e.target.closest("section")) calc(); });
+  document.addEventListener("change", function(e){ if(e.target.closest("section")) calc(); });
+  calc();
+})();
+</script>
+</body>
+</html>
