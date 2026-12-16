@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Morning Reset &amp; Alcohol Savings Calculator | Weekly standard drinks, spend, calories, lost sleep</title>
+<meta name="description" content="Enter how often and how much you drink. Get your weekly standard drinks vs. low-risk limits, monthly alcohol spend and calories, hours of sleep lost, and what cutting back by half is worth in a year. Free, no sign-up.">
+<meta name="keywords" content="alcohol calculator, standard drinks calculator, drink less, sober curious, alcohol spending, alcohol calories, sleep debt, drinking tracker">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Morning Reset &amp; Alcohol Savings Calculator">
+<meta property="og:description" content="Weekly standard drinks, monthly spend and calories, and the sleep you are losing. See what cutting back by half is worth.">
+<meta property="og:locale" content="en_US">
+<link rel="canonical" href="https://kholee728-cell.github.io/demolition-tools/reset/en/">
+<meta property="og:url" content="https://kholee728-cell.github.io/demolition-tools/reset/en/">
+<meta property="og:image" content="https://kholee728-cell.github.io/demolition-tools/reset/og-en.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root{
+    --ink:#0f172a; --ink2:#334155; --muted:#64748b; --line:#e2e8f0;
+    --bg:#f5f7fa; --card:#ffffff; --amber:#b45309; --amber-l:#fbbf24;
+    --green:#047857; --red:#b91c1c; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;
+    line-height:1.6; -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px 56px}
+  .topbar{display:flex;justify-content:flex-end;padding:14px 0 0;font-size:12.5px}
+  .topbar a{color:var(--muted);text-decoration:none;border:1px solid var(--line);background:#fff;
+    padding:5px 10px;border-radius:999px}
+  header.hero{padding:18px 0 16px}
+  .eyebrow{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:999px;
+    background:#fff7ed;color:var(--amber);font-size:11px;font-weight:800;letter-spacing:.08em;
+    text-transform:uppercase;border:1px solid #fed7aa}
+  h1{margin:0 0 10px;font-size:clamp(26px,6.2vw,38px);line-height:1.2;letter-spacing:-.02em}
+  .lede{margin:0;color:var(--ink2);font-size:clamp(14px,3.6vw,16px)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px -18px rgba(15,23,42,.35)}
+  .card + .card{margin-top:14px}
+  .card h2{margin:0 0 4px;font-size:15px}
+  .card h2 span{color:var(--muted);font-weight:400;font-size:12.5px;margin-left:6px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+  label{font-size:12.5px;font-weight:700;color:var(--ink2)}
+  label .hint{font-weight:400;color:var(--muted);font-size:11.5px;margin-left:4px;display:block}
+  input[type=number],select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;
+    font-size:16px;background:#fff;color:var(--ink);font-family:inherit}
+  input[type=number]:focus,select:focus{outline:2px solid #fdba74;outline-offset:1px}
+  input[type=range]{width:100%;accent-color:var(--amber);height:28px;margin:0}
+  .rangehead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  output#daysOut{font-weight:800;color:var(--amber);font-size:15px}
+  .results{margin-top:16px}
+  .riskrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 6px}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;
+    font-size:13px;font-weight:800;border:1px solid transparent}
+  .badge.none{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
+  .badge.low{background:#ecfdf5;color:var(--green);border-color:#a7f3d0}
+  .badge.mid{background:#fffbeb;color:var(--amber);border-color:#fde68a}
+  .badge.high{background:#fef2f2;color:var(--red);border-color:#fecaca}
+  .badge.vhigh{background:#fef2f2;color:#7f1d1d;border-color:#fca5a5}
+  .big{font-size:clamp(30px,9vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1.05;
+    font-variant-numeric:tabular-nums}
+  .big small{font-size:.42em;font-weight:700;color:var(--muted);margin-left:6px;letter-spacing:0}
+  .sub{color:var(--muted);font-size:12.5px;margin:6px 0 0}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin-top:14px}
+  .tile{background:#f8fafc;border:1px solid #eef2f7;border-radius:12px;padding:12px 13px}
+  .tile .k{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .tile .v{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+  .tile .s{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .save{margin-top:14px;border-radius:12px;padding:14px 15px;
+    background:linear-gradient(160deg,#0b1220,#111c33);color:#e5e7eb}
+  .save .k{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--amber-l);text-transform:uppercase}
+  .save .v{font-size:clamp(22px,6.6vw,30px);font-weight:800;letter-spacing:-.02em;margin:4px 0 6px;color:#fff}
+  .save ul{margin:0;padding-left:16px;font-size:12.5px;color:#cbd5e1}
+  .save li{margin:2px 0}
+  .cta{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin-top:16px;padding:16px 18px;border-radius:14px;text-decoration:none;
+    background:#0b1220;color:#fff;border:1px solid #1f2a44}
+  .cta .t{font-size:15px;font-weight:800}
+  .cta .d{font-size:12px;color:#94a3b8;margin-top:2px}
+  .cta .arrow{font-size:20px;color:var(--amber-l)}
+  .ctanote{font-size:11.5px;color:var(--muted);margin:8px 2px 0}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  button{font-family:inherit;font-size:14px;font-weight:700;border-radius:10px;padding:12px 16px;cursor:pointer;
+    border:1px solid #cbd5e1;background:#fff;color:var(--ink)}
+  button.primary{background:var(--amber);border-color:var(--amber);color:#fff}
+  #cardWrap{margin-top:14px;max-width:440px}
+  #cardCanvas{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;background:#0b1220}
+  #cardNote{font-size:12px;color:var(--muted);margin-top:8px}
+  details{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  details summary{cursor:pointer;font-size:13.5px;font-weight:800;color:var(--ink2)}
+  details .body{font-size:12.5px;color:var(--ink2);margin-top:10px}
+  details ul{margin:6px 0 0;padding-left:18px}
+  details li{margin:3px 0}
+  .disclaimer{margin-top:16px;border-left:3px solid var(--amber-l);background:#fffdf7;
+    border-radius:0 10px 10px 0;padding:12px 14px;font-size:12px;color:#57534e}
+  .disclaimer p{margin:2px 0}
+  .disclaimer strong{color:#44403c}
+  footer{margin-top:26px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.7}
+  @media (max-width:600px){
+    .grid2{grid-template-columns:1fr}
+    .wrap{padding:0 14px 44px}
+    .tiles{grid-template-columns:1fr 1fr}
+    .tile .v{font-size:18px}
+    .cta{padding:14px}
+  }
+  @media (max-width:340px){ .tiles{grid-template-columns:1fr} }
+  @media print{
+    body{background:#fff}
+    .card{box-shadow:none}
+    #cardCanvas,#cardWrap,.actions,.cta,.ctanote,.topbar{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar"><a href="../kr/" hreflang="ko" lang="ko">한국어</a></div>
+
+  <header class="hero">
+    <p class="eyebrow">Free calculator · tracking tool</p>
+    <h1>Morning Reset &amp; Alcohol Savings Calculator</h1>
+    <p class="lede">Turn your week of drinking into standard drinks, then see what it costs you in money, calories
+      and sleep — and what cutting back by half is worth over a year.</p>
+  </header>
+
+  <section class="card" id="formCard" aria-label="Inputs">
+    <h2>Your usual week <span>rough numbers are fine</span></h2>
+    <form id="calcForm" novalidate>
+      <div class="grid2">
+        <div class="field">
+          <label for="gender">Sex <span class="hint">used for the low-risk ceiling</span></label>
+          <select id="gender">
+            <option value="male" selected>Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="drink">Main drink</label>
+          <select id="drink">
+            <option value="beer" selected>Beer (200 ml · 4.5%)</option>
+            <option value="wine">Wine (150 ml · 12%)</option>
+            <option value="soju">Soju (50 ml · 17%)</option>
+            <option value="makgeolli">Makgeolli (200 ml · 6%)</option>
+            <option value="highball">Highball (350 ml · 7%)</option>
+            <option value="whisky">Whisky (45 ml · 40%)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="rangehead">
+          <label for="days">Drinking days per week</label>
+          <output id="daysOut" for="days">4 days</output>
+        </div>
+        <input type="range" id="days" min="0" max="7" step="1" value="4">
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="glasses">Drinks per session</label>
+          <input type="number" id="glasses" inputmode="decimal" min="0" max="50" step="0.5" value="4">
+        </div>
+        <div class="field">
+          <label for="price">Price per drink ($) <span class="hint">edit to your own numbers</span></label>
+          <input type="number" id="price" inputmode="decimal" min="0" max="500" step="0.5" value="3">
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="priceBasis">Price basis</label>
+          <select id="priceBasis">
+            <option value="out" selected>Bar / restaurant</option>
+            <option value="home">Home / store</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sleep">Sleep lost on a drinking night (h) <span class="hint">vs. a normal night</span></label>
+          <input type="number" id="sleep" inputmode="decimal" min="0" max="8" step="0.5" value="1.5">
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="results" id="results" aria-live="polite" aria-label="Results">
+
+    <div class="card">
+      <h2>Standard drinks this week <span>10 g pure alcohol = 1 drink (WHO)</span></h2>
+      <div class="big"><span id="outStdWeekly">0</span><small>drinks / week</small></div>
+      <p class="sub" id="outStdGrams">0 g pure alcohol · 0 drinks a month</p>
+      <div class="riskrow">
+        <span class="badge none" id="outRiskBadge">calculating</span>
+        <span class="sub" id="outRiskNote"></span>
+      </div>
+      <p class="sub" id="outBinge"></p>
+    </div>
+
+    <div class="card">
+      <h2>What a month costs you</h2>
+      <div class="tiles">
+        <div class="tile"><div class="k">Monthly spend</div><div class="v" id="outSpendMonth">$0</div><div class="s" id="outSpendYear">$0 a year</div></div>
+        <div class="tile"><div class="k">Monthly calories</div><div class="v" id="outKcalMonth">0 kcal</div><div class="s" id="outRice">0 pizza slices</div></div>
+        <div class="tile"><div class="k">Sleep lost a month</div><div class="v" id="outSleepMonth">0 h</div><div class="s" id="outDeepMonth">deep sleep 0 h</div></div>
+        <div class="tile"><div class="k">Per session</div><div class="v" id="outPerSession">0</div><div class="s" id="outPerSessionG">0 g alcohol</div></div>
+      </div>
+
+      <div class="save">
+        <div class="k">Cut it in half, keep this in a year</div>
+        <div class="v" id="outSaveYear">$0</div>
+        <ul>
+          <li id="outSaveSleep">Sleep back: 0 hours</li>
+          <li id="outSaveKcal">Calories skipped: 0 kcal</li>
+        </ul>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="primary" id="saveCardBtn">Save result card</button>
+        <button type="button" id="copyLinkBtn">Copy link</button>
+      </div>
+      <div id="cardWrap">
+        <canvas id="cardCanvas" width="1080" height="1350" aria-label="Result card preview"></canvas>
+      </div>
+      <p id="cardNote">The card is a 1080×1350 image, ready for Instagram or a group chat.</p>
+    </div>
+
+    <!-- CTA: live Gumroad product -->
+    <a class="cta" id="ctaBtn" href="https://kholee.gumroad.com/l/alcohol-reset-kit" rel="noopener">
+      <span>
+        <span class="t">Get the 30-Day Alcohol &amp; Sleep Reset Kit</span>
+        <span class="d">Printable workbook + auto-calculating tracker · $9 on Gumroad</span>
+      </span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+    <p class="ctanote">Save your numbers, then keep going with 30 days of tracking.</p>
+
+    <details>
+      <summary>How the numbers are worked out</summary>
+      <div class="body">
+        <ul>
+          <li><strong>Pure alcohol (g)</strong> = pour size (ml) × ABV × 0.789</li>
+          <li><strong>Standard drink</strong> = 10 g pure alcohol (WHO). A US standard drink is 14 g, so one is 1.4 of ours.</li>
+          <li><strong>Pour sizes</strong> = beer 200 ml·4.5% / wine 150 ml·12% / soju 50 ml·17% / makgeolli 200 ml·6% / highball 350 ml·7% / whisky 45 ml·40%</li>
+          <li><strong>Month</strong> = 4.33 weeks (52 ÷ 12)</li>
+          <li><strong>Calories</strong> = 7 kcal per gram of alcohol. Mixers, food and late-night snacks are not counted.</li>
+          <li><strong>Sleep lost</strong> = hours lost per drinking night × drinking days × 4.33. <strong>Deep sleep lost</strong> is estimated at 35% of that (alcohol suppresses slow-wave sleep disproportionately).</li>
+          <li><strong>Low-risk ceiling</strong> = 140 g/week for men, 70 g/week for women — the range common low-risk guidelines sit in (the UK's 14 units ≈ 112 g). The WHO's position is that no level of drinking is safe, so being under the line is not a clean bill of health.</li>
+          <li><strong>Binge line</strong> = 4 drinks in a session for men, 3 for women (10 g drinks).</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="disclaimer">
+      <p><strong>Estimates only.</strong> Body weight, food, liver health and medication can change the real numbers a lot.</p>
+      <p><strong>Never use this to decide whether to drive.</strong></p>
+      <p><strong>Not medical advice or treatment.</strong> If drinking is hard to control, or you drink heavily every day, talk to a doctor before stopping — withdrawal can be dangerous.</p>
+    </div>
+
+    <footer>
+      Morning Reset &amp; Alcohol Savings Calculator · a free tracking tool<br>
+      Everything is calculated in your browser. Nothing is stored or sent anywhere.
+    </footer>
+  </section>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────────────────────
+   Morning Reset & Alcohol Savings Calculator (single file, no requests)
+   - All maths lives in calcAll(); render() writes the DOM;
+     buildCardModel() holds the share-card copy. Tested headless.
+   ───────────────────────────────────────────────────────────── */
+(function () {
+  "use strict";
+
+  var WEEKS_PER_MONTH = 52 / 12;
+  var DEEP_SHARE = 0.35;
+  var KCAL_PER_G = 7;
+  var G_PER_STD = 10;
+  var PIZZA_SLICE_KCAL = 285;
+  var KCAL_PER_KG = 7700;
+
+  var DRINKS = {
+    beer:      { name: "beer",      ml: 200, abv: 0.045, price: { out: 3.00, home: 1.20 } },
+    wine:      { name: "wine",      ml: 150, abv: 0.12,  price: { out: 9.00, home: 4.00 } },
+    soju:      { name: "soju",      ml: 50,  abv: 0.17,  price: { out: 1.50, home: 0.50 } },
+    makgeolli: { name: "makgeolli", ml: 200, abv: 0.06,  price: { out: 2.00, home: 1.20 } },
+    highball:  { name: "highball",  ml: 350, abv: 0.07,  price: { out: 8.00, home: 3.50 } },
+    whisky:    { name: "whisky",    ml: 45,  abv: 0.40,  price: { out: 9.00, home: 3.00 } }
+  };
+
+  var LOW_RISK_WEEKLY = { male: 14, female: 7 };
+  var BINGE_LIMIT = { male: 4, female: 3 };
+
+  var RISK_TEXT = {
+    none:  { label: "No drinking this week", level: "none" },
+    low:   { label: "Low risk band",         level: "low"  },
+    mid:   { label: "Moderate — above the line", level: "mid" },
+    high:  { label: "High",                  level: "high" },
+    vhigh: { label: "Very high",             level: "vhigh" }
+  };
+
+  function group(intStr) { return intStr.replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function num(v, dec) {
+    dec = dec || 0;
+    if (!isFinite(v)) v = 0;
+    var neg = v < 0;
+    var parts = Math.abs(v).toFixed(dec).split(".");
+    parts[0] = group(parts[0]);
+    return (neg ? "-" : "") + parts.join(".");
+  }
+  function usd(v) {
+    var n = Math.round(v * 100) / 100;
+    var dec = (Math.abs(n - Math.round(n)) < 0.005) ? 0 : 2;
+    return "$" + num(n, dec);
+  }
+  function clampNum(raw, min, max, fallback) {
+    var n = parseFloat(raw);
+    if (!isFinite(n)) n = fallback;
+    if (n < min) n = min;
+    if (n > max) n = max;
+    return n;
+  }
+
+  function gramsPerGlass(drinkKey) {
+    var d = DRINKS[drinkKey] || DRINKS.beer;
+    return d.ml * d.abv * 0.789;
+  }
+
+  function calcAll(input) {
+    var gender = (input.gender === "female") ? "female" : "male";
+    var drinkKey = DRINKS[input.drink] ? input.drink : "beer";
+    var d = DRINKS[drinkKey];
+
+    var days = clampNum(input.days, 0, 7, 0);
+    var glasses = clampNum(input.glasses, 0, 50, 0);
+    var price = clampNum(input.price, 0, 500, 0);
+    var sleepH = clampNum(input.sleep, 0, 8, 0);
+
+    var gGlass = gramsPerGlass(drinkKey);
+    var stdGlass = gGlass / G_PER_STD;
+
+    var perSessionStd = stdGlass * glasses;
+    var perSessionGrams = gGlass * glasses;
+    var weeklyStd = perSessionStd * days;
+    var weeklyGrams = perSessionGrams * days;
+    var monthlyStd = weeklyStd * WEEKS_PER_MONTH;
+    var monthlyGrams = weeklyGrams * WEEKS_PER_MONTH;
+
+    var limit = LOW_RISK_WEEKLY[gender];
+    var ratio = limit > 0 ? weeklyStd / limit : 0;
+
+    var key;
+    if (weeklyStd <= 0) key = "none";
+    else if (ratio <= 1) key = "low";
+    else if (ratio <= 2) key = "mid";
+    else if (ratio <= 3) key = "high";
+    else key = "vhigh";
+
+    var monthlySpend = price * glasses * days * WEEKS_PER_MONTH;
+    var monthlyKcal = monthlyGrams * KCAL_PER_G;
+    var monthlySleep = sleepH * days * WEEKS_PER_MONTH;
+    var monthlyDeep = monthlySleep * DEEP_SHARE;
+
+    var saveWonYear = monthlySpend * 12 * 0.5;
+    var saveSleepYear = monthlySleep * 12 * 0.5;
+    var saveKcalYear = monthlyKcal * 12 * 0.5;
+
+    return {
+      gender: gender, drinkKey: drinkKey, drinkName: d.name,
+      days: days, glasses: glasses, price: price, sleepH: sleepH,
+      gGlass: gGlass, stdGlass: stdGlass,
+      perSessionStd: perSessionStd, perSessionGrams: perSessionGrams,
+      weeklyStd: weeklyStd, weeklyGrams: weeklyGrams,
+      monthlyStd: monthlyStd, monthlyGrams: monthlyGrams,
+      limit: limit, limitGrams: limit * G_PER_STD, ratio: ratio,
+      riskKey: key, riskLabel: RISK_TEXT[key].label, riskLevel: RISK_TEXT[key].level,
+      isBinge: perSessionStd >= BINGE_LIMIT[gender],
+      monthlySpend: monthlySpend, yearlySpend: monthlySpend * 12,
+      monthlyKcal: monthlyKcal, slices: monthlyKcal / PIZZA_SLICE_KCAL,
+      monthlySleep: monthlySleep, monthlyDeep: monthlyDeep,
+      saveWonYear: saveWonYear, saveSleepYear: saveSleepYear,
+      saveKcalYear: saveKcalYear, saveKgYear: saveKcalYear / KCAL_PER_KG
+    };
+  }
+
+  function el(id) { return document.getElementById(id); }
+  function readInput() {
+    var g = el("gender"), dr = el("drink"), dy = el("days"), gl = el("glasses"),
+        pr = el("price"), sl = el("sleep");
+    return {
+      gender: g ? g.value : "male",
+      drink: dr ? dr.value : "beer",
+      days: dy ? dy.value : 0,
+      glasses: gl ? gl.value : 0,
+      price: pr ? pr.value : 0,
+      sleep: sl ? sl.value : 0
+    };
+  }
+  function setText(id, txt) { var n = el(id); if (n) n.textContent = txt; }
+
+  function setBadge(res) {
+    var node = el("outRiskBadge");
+    if (!node) return;
+    if (node.className && node.className.indexOf) node.className = "badge " + res.riskLevel;
+    node.textContent = res.riskLabel;
+  }
+
+  function riskNote(res) {
+    if (res.riskKey === "none") return "Nothing logged for this week.";
+    var pct = Math.round(res.ratio * 100);
+    if (res.riskKey === "low") return "That is " + pct + "% of the " + res.limit + "-drink low-risk ceiling.";
+    return "That is " + num(res.weeklyStd - res.limit, 1) + " drinks (" + pct +
+      "%) over the " + res.limit + "-drink low-risk ceiling.";
+  }
+
+  function bingeNote(res) {
+    if (res.perSessionStd <= 0) return "";
+    var lim = BINGE_LIMIT[res.gender];
+    if (res.isBinge) return num(res.perSessionStd, 1) + " drinks in one session — over the " + lim + "-drink binge line.";
+    return num(res.perSessionStd, 1) + " drinks in one session — under the " + lim + "-drink binge line.";
+  }
+
+  function render(res) {
+    setText("outStdWeekly", num(res.weeklyStd, 1));
+    setText("outStdGrams", num(res.weeklyGrams) + " g pure alcohol · " + num(res.monthlyStd, 1) + " drinks a month");
+    setBadge(res);
+    setText("outRiskNote", riskNote(res));
+    setText("outBinge", bingeNote(res));
+
+    setText("outSpendMonth", usd(res.monthlySpend));
+    setText("outSpendYear", usd(res.yearlySpend) + " a year");
+    setText("outKcalMonth", num(Math.round(res.monthlyKcal)) + " kcal");
+    setText("outRice", "≈ " + num(res.slices, 0) + " pizza slices");
+    setText("outSleepMonth", num(res.monthlySleep, 1) + " h");
+    setText("outDeepMonth", "deep sleep " + num(res.monthlyDeep, 1) + " h");
+    setText("outPerSession", num(res.perSessionStd, 1));
+    setText("outPerSessionG", num(res.perSessionGrams) + " g alcohol");
+
+    setText("outSaveYear", usd(res.saveWonYear));
+    setText("outSaveSleep", "Sleep back: " + num(res.saveSleepYear) + " hours (deep sleep " +
+      num(res.saveSleepYear * DEEP_SHARE) + " h)");
+    setText("outSaveKcal", "Calories skipped: " + num(Math.round(res.saveKcalYear)) + " kcal (≈ " +
+      num(res.saveKgYear, 1) + " kg)");
+
+    drawCard(res);
+  }
+
+  function buildCardModel(res) {
+    return {
+      eyebrow: "MORNING RESET CALCULATOR",
+      title: "My week of drinking, in numbers",
+      big: num(res.weeklyStd, 1),
+      bigUnit: "standard drinks / week (10 g)",
+      badge: res.riskLabel,
+      rows: [
+        ["Monthly spend", usd(res.monthlySpend)],
+        ["Monthly calories", num(Math.round(res.monthlyKcal)) + " kcal"],
+        ["Sleep lost a month", num(res.monthlySleep, 1) + " h"],
+        ["Half it, keep in a year", usd(res.saveWonYear)]
+      ],
+      foot: "Estimates only · not for deciding to drive · not medical advice",
+      tag: "free calculator"
+    };
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawCard(res) {
+    var canvas = el("cardCanvas");
+    var note = el("cardNote");
+    if (!canvas || typeof canvas.getContext !== "function") return false;
+    var ctx;
+    try { ctx = canvas.getContext("2d"); } catch (e) { ctx = null; }
+    if (!ctx) {
+      if (note) note.textContent = "This browser cannot build the card image. Take a screenshot instead.";
+      return false;
+    }
+
+    var m = buildCardModel(res);
+    var W = canvas.width, H = canvas.height;
+    var F = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+
+    ctx.fillStyle = "#0b1220";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#fbbf24";
+    ctx.fillRect(0, 0, W, 12);
+    ctx.fillRect(0, H - 12, W, 12);
+
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "800 32px " + F;
+    ctx.fillText(m.eyebrow, 84, 132);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "600 42px " + F;
+    ctx.fillText(m.title, 84, 210);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 170px " + F;
+    ctx.fillText(m.big, 84, 400);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 34px " + F;
+    ctx.fillText(m.bigUnit, 92, 452);
+
+    var badgeColors = {
+      none: ["#334155", "#e2e8f0"], low: ["#064e3b", "#6ee7b7"], mid: ["#451a03", "#fbbf24"],
+      high: ["#4c0519", "#fda4af"], vhigh: ["#450a0a", "#fca5a5"]
+    };
+    var bc = badgeColors[res.riskLevel] || badgeColors.none;
+    ctx.font = "800 36px " + F;
+    var bw = ctx.measureText(m.badge).width + 60;
+    roundRect(ctx, 84, 496, bw, 74, 37);
+    ctx.fillStyle = bc[0];
+    ctx.fill();
+    ctx.fillStyle = bc[1];
+    ctx.fillText(m.badge, 114, 546);
+
+    var y = 670;
+    for (var i = 0; i < m.rows.length; i++) {
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(84, y - 44, W - 168, 2);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 32px " + F;
+      ctx.fillText(m.rows[i][0], 84, y + 26);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "800 44px " + F;
+      ctx.fillText(m.rows[i][1], W - 84, y + 26);
+      ctx.textAlign = "left";
+      y += 116;
+    }
+
+    ctx.fillStyle = "#64748b";
+    ctx.font = "600 26px " + F;
+    ctx.fillText(m.foot, 84, H - 96);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "800 28px " + F;
+    ctx.fillText(m.tag, W - 84, H - 96);
+    ctx.textAlign = "left";
+
+    if (note) note.textContent = "The card is a 1080×1350 image, ready for Instagram or a group chat.";
+    return true;
+  }
+
+  function saveCard() {
+    var canvas = el("cardCanvas");
+    var note = el("cardNote");
+    if (!canvas || typeof canvas.toDataURL !== "function") return;
+    var url;
+    try { url = canvas.toDataURL("image/png"); } catch (e) { url = null; }
+    if (!url) {
+      if (note) note.textContent = "Saving is not supported here. Press and hold the image to save it.";
+      return;
+    }
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "morning-reset-result.png";
+    if (a.click) a.click();
+    if (note) note.textContent = "Saved. Post it to Instagram or a group chat.";
+  }
+
+  function copyLink() {
+    var note = el("cardNote");
+    var text = (typeof location !== "undefined" && location.href) ? location.href : "";
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text);
+        if (note) note.textContent = "Link copied: " + text;
+        return;
+      }
+    } catch (e) { /* fall through */ }
+    if (note) note.textContent = "Link: " + text;
+  }
+
+  function applyPricePreset() {
+    var dr = el("drink"), basis = el("priceBasis"), pr = el("price");
+    if (!dr || !basis || !pr) return;
+    var d = DRINKS[dr.value] || DRINKS.beer;
+    pr.value = d.price[basis.value === "home" ? "home" : "out"];
+  }
+
+  function refresh() {
+    var res = calcAll(readInput());
+    var out = el("daysOut");
+    if (out) out.textContent = num(res.days) + (res.days === 1 ? " day" : " days");
+    render(res);
+    return res;
+  }
+
+  function init() {
+    var ids = ["gender", "drink", "days", "glasses", "price", "sleep", "priceBasis"];
+    for (var i = 0; i < ids.length; i++) {
+      var node = el(ids[i]);
+      if (!node || !node.addEventListener) continue;
+      node.addEventListener("input", refresh);
+      node.addEventListener("change", refresh);
+    }
+    var drinkNode = el("drink"), basisNode = el("priceBasis");
+    if (drinkNode && drinkNode.addEventListener) {
+      drinkNode.addEventListener("change", function () { applyPricePreset(); refresh(); });
+    }
+    if (basisNode && basisNode.addEventListener) {
+      basisNode.addEventListener("change", function () { applyPricePreset(); refresh(); });
+    }
+    var saveBtn = el("saveCardBtn");
+    if (saveBtn && saveBtn.addEventListener) saveBtn.addEventListener("click", saveCard);
+    var copyBtn = el("copyLinkBtn");
+    if (copyBtn && copyBtn.addEventListener) copyBtn.addEventListener("click", copyLink);
+    refresh();
+  }
+
+  var API = {
+    DRINKS: DRINKS, calcAll: calcAll, buildCardModel: buildCardModel,
+    gramsPerGlass: gramsPerGlass, render: render, refresh: refresh, init: init,
+    num: num, usd: usd, readInput: readInput,
+    constants: {
+      WEEKS_PER_MONTH: WEEKS_PER_MONTH, DEEP_SHARE: DEEP_SHARE, KCAL_PER_G: KCAL_PER_G,
+      G_PER_STD: G_PER_STD, PIZZA_SLICE_KCAL: PIZZA_SLICE_KCAL,
+      LOW_RISK_WEEKLY: LOW_RISK_WEEKLY, BINGE_LIMIT: BINGE_LIMIT
+    }
+  };
+  if (typeof window !== "undefined") window.ResetCalc = API;
+  if (typeof module !== "undefined" && module.exports) module.exports = API;
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>

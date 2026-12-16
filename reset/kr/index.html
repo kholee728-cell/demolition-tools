@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>음주·수면 리셋 계산기 | 이번 주 표준잔·한 달 술값·잃은 잠 계산</title>
+<meta name="description" content="주당 음주 횟수와 잔수만 넣으면 이번 주 표준잔(WHO 10g 기준), 한 달 술값과 칼로리, 잃은 수면 시간을 계산합니다. 50% 줄였을 때 1년에 남는 돈과 잠도 함께 확인하세요. 무료.">
+<meta name="keywords" content="음주 계산기, 표준잔 계산, 절주, 술값 계산, 음주 칼로리, 수면 부채, 음주 일지">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="음주·수면 리셋 계산기">
+<meta property="og:description" content="이번 주 표준잔, 한 달 술값·칼로리, 잃은 잠을 한 번에. 50%만 줄여도 1년에 얼마가 남는지 계산해 보세요.">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://kholee728-cell.github.io/demolition-tools/reset/kr/">
+<meta property="og:url" content="https://kholee728-cell.github.io/demolition-tools/reset/kr/">
+<meta property="og:image" content="https://kholee728-cell.github.io/demolition-tools/reset/og-kr.png">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="1200">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root{
+    --ink:#0f172a; --ink2:#334155; --muted:#64748b; --line:#e2e8f0;
+    --bg:#f5f7fa; --card:#ffffff; --amber:#b45309; --amber-l:#fbbf24;
+    --teal:#0f766e; --green:#047857; --red:#b91c1c;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    line-height:1.6; -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px 56px}
+  .topbar{display:flex;justify-content:flex-end;padding:14px 0 0;font-size:12.5px}
+  .topbar a{color:var(--muted);text-decoration:none;border:1px solid var(--line);background:#fff;
+    padding:5px 10px;border-radius:999px}
+  header.hero{padding:18px 0 16px}
+  .eyebrow{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:999px;
+    background:#fff7ed;color:var(--amber);font-size:12px;font-weight:700;letter-spacing:.02em;
+    border:1px solid #fed7aa}
+  h1{margin:0 0 10px;font-size:clamp(26px,6.4vw,38px);line-height:1.24;letter-spacing:-.02em}
+  .lede{margin:0;color:var(--ink2);font-size:clamp(14px,3.6vw,16px)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px -18px rgba(15,23,42,.35)}
+  .card + .card{margin-top:14px}
+  .card h2{margin:0 0 4px;font-size:15px;letter-spacing:.01em}
+  .card h2 span{color:var(--muted);font-weight:400;font-size:13px;margin-left:6px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+  label,.flabel{font-size:12.5px;font-weight:700;color:var(--ink2);letter-spacing:.01em}
+  label .hint,.flabel .hint{font-weight:400;color:var(--muted);font-size:11.5px;margin-left:4px}
+  input[type=number],select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;
+    font-size:16px;background:#fff;color:var(--ink);font-family:inherit}
+  input[type=number]:focus,select:focus,input[type=range]:focus{outline:2px solid #fdba74;outline-offset:1px}
+  input[type=range]{width:100%;accent-color:var(--amber);height:28px;margin:0}
+  .rangehead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  output#daysOut{font-weight:800;color:var(--amber);font-size:15px}
+  .results{margin-top:16px}
+  .riskrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 6px}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;
+    font-size:13px;font-weight:800;border:1px solid transparent}
+  .badge.none{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
+  .badge.low{background:#ecfdf5;color:var(--green);border-color:#a7f3d0}
+  .badge.mid{background:#fffbeb;color:var(--amber);border-color:#fde68a}
+  .badge.high{background:#fef2f2;color:var(--red);border-color:#fecaca}
+  .badge.vhigh{background:#fef2f2;color:#7f1d1d;border-color:#fca5a5}
+  .big{font-size:clamp(30px,9vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1.05;
+    font-variant-numeric:tabular-nums}
+  .big small{font-size:.42em;font-weight:700;color:var(--muted);margin-left:6px;letter-spacing:0}
+  .sub{color:var(--muted);font-size:12.5px;margin:6px 0 0}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin-top:14px}
+  .tile{background:#f8fafc;border:1px solid #eef2f7;border-radius:12px;padding:12px 13px}
+  .tile .k{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.01em}
+  .tile .v{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+  .tile .s{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .save{margin-top:14px;border-radius:12px;padding:14px 15px;
+    background:linear-gradient(160deg,#0b1220,#111c33);color:#e5e7eb}
+  .save .k{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--amber-l)}
+  .save .v{font-size:clamp(22px,6.6vw,30px);font-weight:800;letter-spacing:-.02em;margin:4px 0 6px;color:#fff}
+  .save ul{margin:0;padding-left:16px;font-size:12.5px;color:#cbd5e1}
+  .save li{margin:2px 0}
+  .cta{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin-top:16px;padding:16px 18px;border-radius:14px;text-decoration:none;
+    background:#0b1220;color:#fff;border:1px solid #1f2a44}
+  .cta .t{font-size:15px;font-weight:800;letter-spacing:-.01em}
+  .cta .d{font-size:12px;color:#94a3b8;margin-top:2px}
+  .cta .arrow{font-size:20px;color:var(--amber-l)}
+  .cta:active{transform:translateY(1px)}
+  .ctanote{font-size:11.5px;color:var(--muted);margin:8px 2px 0}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  button{font-family:inherit;font-size:14px;font-weight:700;border-radius:10px;padding:12px 16px;cursor:pointer;
+    border:1px solid #cbd5e1;background:#fff;color:var(--ink)}
+  button.primary{background:var(--amber);border-color:var(--amber);color:#fff}
+  button:active{transform:translateY(1px)}
+  #cardWrap{margin-top:14px;max-width:440px}
+  #cardCanvas{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;background:#0b1220}
+  #cardNote{font-size:12px;color:var(--muted);margin-top:8px}
+  details{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  details summary{cursor:pointer;font-size:13.5px;font-weight:800;color:var(--ink2)}
+  details .body{font-size:12.5px;color:var(--ink2);margin-top:10px}
+  details ul{margin:6px 0 0;padding-left:18px}
+  details li{margin:3px 0;color:var(--ink2)}
+  .disclaimer{margin-top:16px;border-left:3px solid var(--amber-l);background:#fffdf7;
+    border-radius:0 10px 10px 0;padding:12px 14px;font-size:12px;color:#57534e}
+  .disclaimer p{margin:2px 0}
+  .disclaimer strong{color:#44403c}
+  footer{margin-top:26px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.7}
+  footer a{color:var(--ink2)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:600px){
+    .grid2{grid-template-columns:1fr}
+    .wrap{padding:0 14px 44px}
+    header.hero{padding:22px 0 12px}
+    .tiles{grid-template-columns:1fr 1fr}
+    .tile .v{font-size:18px}
+    .cta{padding:14px}
+  }
+  @media (max-width:340px){ .tiles{grid-template-columns:1fr} }
+  @media print{
+    body{background:#fff}
+    .card{box-shadow:none}
+    #cardCanvas,#cardWrap,.actions,.cta,.ctanote,.topbar{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar"><a href="../en/" hreflang="en" lang="en">English</a></div>
+
+  <header class="hero">
+    <p class="eyebrow">무료 계산기 · 기록 도구</p>
+    <h1>음주·수면 리셋 계산기</h1>
+    <p class="lede">이번 주에 마신 술을 표준잔으로 바꿔 보고, 한 달 술값·칼로리·잃은 잠을 한 번에 확인하세요.
+      절반만 줄여도 1년에 얼마와 몇 시간이 남는지 계산해 드립니다.</p>
+  </header>
+
+  <!-- ── 입력 ───────────────────────────────────────────── -->
+  <section class="card" id="formCard" aria-label="입력">
+    <h2>내 음주 습관 <span>평소 한 주를 기준으로 적어 주세요</span></h2>
+    <form id="calcForm" novalidate>
+      <div class="grid2">
+        <div class="field">
+          <label for="gender">성별 <span class="hint">저위험 기준선 계산에 사용</span></label>
+          <select id="gender">
+            <option value="male" selected>남성</option>
+            <option value="female">여성</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="drink">주로 마시는 술</label>
+          <select id="drink">
+            <option value="soju" selected>소주 (1잔 50ml · 17%)</option>
+            <option value="beer">맥주 (1잔 200ml · 4.5%)</option>
+            <option value="makgeolli">막걸리 (1잔 200ml · 6%)</option>
+            <option value="wine">와인 (1잔 150ml · 12%)</option>
+            <option value="highball">하이볼 (1잔 350ml · 7%)</option>
+            <option value="whisky">위스키 (1잔 45ml · 40%)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="rangehead">
+          <label for="days">주당 음주 일수</label>
+          <output id="daysOut" for="days">주 4일</output>
+        </div>
+        <input type="range" id="days" min="0" max="7" step="1" value="4">
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="glasses">한 번에 마시는 잔수</label>
+          <input type="number" id="glasses" inputmode="decimal" min="0" max="50" step="0.5" value="5">
+        </div>
+        <div class="field">
+          <label for="price">잔당 가격(원) <span class="hint">직접 고쳐도 됩니다</span></label>
+          <input type="number" id="price" inputmode="numeric" min="0" max="200000" step="10" value="700">
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="priceBasis">가격 기준</label>
+          <select id="priceBasis">
+            <option value="out" selected>식당·술자리</option>
+            <option value="home">집·편의점</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sleep">술 마신 날 잃는 수면(시간) <span class="hint">평소보다 덜 잔 시간</span></label>
+          <input type="number" id="sleep" inputmode="decimal" min="0" max="8" step="0.5" value="1.5">
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- ── 결과 ───────────────────────────────────────────── -->
+  <section class="results" id="results" aria-live="polite" aria-label="계산 결과">
+
+    <div class="card">
+      <h2>이번 주 표준잔 <span>순수 알코올 10g = 1잔 (WHO 기준)</span></h2>
+      <div class="big"><span id="outStdWeekly">0</span><small>잔 / 주</small></div>
+      <p class="sub" id="outStdGrams">순수 알코올 0g · 한 달 0잔</p>
+      <div class="riskrow">
+        <span class="badge none" id="outRiskBadge">계산 중</span>
+        <span class="sub" id="outRiskNote"></span>
+      </div>
+      <p class="sub" id="outBinge"></p>
+    </div>
+
+    <div class="card">
+      <h2>한 달에 쓰고, 먹고, 잃는 것</h2>
+      <div class="tiles">
+        <div class="tile"><div class="k">한 달 술값</div><div class="v" id="outSpendMonth">0원</div><div class="s" id="outSpendYear">연 0원</div></div>
+        <div class="tile"><div class="k">한 달 칼로리</div><div class="v" id="outKcalMonth">0kcal</div><div class="s" id="outRice">밥 0공기</div></div>
+        <div class="tile"><div class="k">한 달 잃은 잠</div><div class="v" id="outSleepMonth">0시간</div><div class="s" id="outDeepMonth">깊은잠 0시간</div></div>
+        <div class="tile"><div class="k">한 번에</div><div class="v" id="outPerSession">0잔</div><div class="s" id="outPerSessionG">알코올 0g</div></div>
+      </div>
+
+      <div class="save">
+        <div class="k">절반만 줄이면 (1년)</div>
+        <div class="v" id="outSaveYear">0원</div>
+        <ul>
+          <li id="outSaveSleep">되찾는 잠 0시간</li>
+          <li id="outSaveKcal">덜 먹는 칼로리 0kcal</li>
+        </ul>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="primary" id="saveCardBtn">결과 카드 이미지로 저장</button>
+        <button type="button" id="copyLinkBtn">링크 복사</button>
+      </div>
+      <div id="cardWrap">
+        <canvas id="cardCanvas" width="1080" height="1350" aria-label="결과 카드 미리보기"></canvas>
+      </div>
+      <p id="cardNote">결과 카드는 인스타그램·카톡에 그대로 올릴 수 있는 1080×1350 이미지입니다.</p>
+    </div>
+
+    <!-- CTA: 크몽 4호 상품 (#928822, 심사 승인 후 공개) -->
+    <a class="cta" id="ctaBtn" href="https://kmong.com/gig/928822" rel="noopener">
+      <span>
+        <span class="t">30일 절주·수면 리셋 플래너 받기</span>
+        <span class="d">색칠 달력 + 술값·수면 자동계산 시트 · 크몽 9,000원부터</span>
+      </span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+    <p class="ctanote">계산 결과는 저장해 두고, 30일 기록으로 이어가세요.</p>
+
+    <details>
+      <summary>계산 근거와 한계 (숫자가 어떻게 나왔는지)</summary>
+      <div class="body">
+        <ul>
+          <li><strong>순수 알코올(g)</strong> = 잔 부피(ml) × 도수(%) × 0.789</li>
+          <li><strong>표준잔</strong> = 순수 알코올 10g (WHO 기준). 국내에서 쓰는 7g 기준과 다르므로 섞어 읽지 마세요.</li>
+          <li><strong>잔 부피·도수</strong> = 소주 50ml·17% / 맥주 200ml·4.5% / 막걸리 200ml·6% / 와인 150ml·12% / 하이볼 350ml·7% / 위스키 45ml·40%</li>
+          <li><strong>한 달</strong> = 4.33주 (52주 ÷ 12개월)</li>
+          <li><strong>칼로리</strong> = 순수 알코올 1g당 7kcal (안주·믹서는 포함하지 않음)</li>
+          <li><strong>잃은 잠</strong> = 술 마신 날 덜 잔 시간 × 음주 일수 × 4.33. <strong>깊은잠 손실</strong>은 그 35%로 추정했습니다(알코올이 서파수면을 선택적으로 줄이는 비율을 감안한 보수적 가정).</li>
+          <li><strong>저위험 상한</strong> = 남성 주 14잔(140g) · 여성 주 7잔(70g). 국내·국제 저위험 음주 가이드라인에서 널리 쓰는 하루 남 20g·여 10g을 주 단위로 환산한 값입니다. WHO는 "안전한 음주량은 없다"고 밝히고 있으므로, 기준 이하도 안전하다는 뜻은 아닙니다.</li>
+          <li><strong>폭음 기준</strong> = 한 번에 남성 4잔·여성 3잔 이상(10g 표준잔).</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="disclaimer">
+      <p><strong>추정치입니다.</strong> 체중·식사·간 건강·복용 약에 따라 실제와 크게 다를 수 있습니다.</p>
+      <p><strong>운전 판단에 쓰지 마세요.</strong> 이 계산기로 운전 가능 여부를 결정하면 안 됩니다.</p>
+      <p><strong>치료·진단이 아닙니다.</strong> 혼자 감당하기 어려운 날에는 보건복지상담센터(129)·정신건강상담전화(1577-0199)를 이용하세요.</p>
+    </div>
+
+    <footer>
+      음주·수면 리셋 계산기 · 무료 기록 도구<br>
+      숫자는 모두 브라우저 안에서만 계산되며 어디에도 저장·전송되지 않습니다.
+    </footer>
+  </section>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────────────────────
+   음주·수면 리셋 계산기 (단일 파일 · 외부 요청 0)
+   - 모든 계산은 calcAll() 하나에서 나옵니다. (테스트 대상)
+   - 화면 반영은 render(), 카드 문구는 buildCardModel().
+   ───────────────────────────────────────────────────────────── */
+(function () {
+  "use strict";
+
+  var WEEKS_PER_MONTH = 52 / 12;      // 4.333...
+  var DEEP_SHARE = 0.35;              // 잃은 잠 중 깊은잠 비중(추정)
+  var KCAL_PER_G = 7;
+  var G_PER_STD = 10;                 // WHO 표준잔
+  var KOREAN_BOWL_KCAL = 300;         // 밥 한 공기
+  var KCAL_PER_KG = 7700;             // 체지방 1kg
+
+  var DRINKS = {
+    soju:      { name: "소주",   ml: 50,  abv: 0.17,  price: { out: 700,  home: 264  } },
+    beer:      { name: "맥주",   ml: 200, abv: 0.045, price: { out: 1800, home: 1000 } },
+    makgeolli: { name: "막걸리", ml: 200, abv: 0.06,  price: { out: 1100, home: 800  } },
+    wine:      { name: "와인",   ml: 150, abv: 0.12,  price: { out: 6000, home: 3000 } },
+    highball:  { name: "하이볼", ml: 350, abv: 0.07,  price: { out: 8000, home: 3500 } },
+    whisky:    { name: "위스키", ml: 45,  abv: 0.40,  price: { out: 8000, home: 2500 } }
+  };
+
+  var LOW_RISK_WEEKLY = { male: 14, female: 7 };   // 10g 표준잔 기준
+  var BINGE_LIMIT = { male: 4, female: 3 };
+
+  var RISK_TEXT = {
+    none:  { label: "음주 없음", level: "none"  },
+    low:   { label: "낮은 위험", level: "low"   },
+    mid:   { label: "중간 위험", level: "mid"   },
+    high:  { label: "높은 위험", level: "high"  },
+    vhigh: { label: "매우 높은 위험", level: "vhigh" }
+  };
+
+  /* ── 숫자 서식 ─────────────────────────────────────────── */
+  function group(intStr) {
+    return intStr.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function num(v, dec) {
+    dec = dec || 0;
+    if (!isFinite(v)) v = 0;
+    var neg = v < 0;
+    var s = Math.abs(v).toFixed(dec);
+    var parts = s.split(".");
+    parts[0] = group(parts[0]);
+    return (neg ? "-" : "") + parts.join(".");
+  }
+  function won(v) { return num(Math.round(v)) + "원"; }
+  function clampNum(raw, min, max, fallback) {
+    var n = parseFloat(raw);
+    if (!isFinite(n)) n = fallback;
+    if (n < min) n = min;
+    if (n > max) n = max;
+    return n;
+  }
+
+  /* ── 핵심 계산 (순수 함수) ─────────────────────────────── */
+  function gramsPerGlass(drinkKey) {
+    var d = DRINKS[drinkKey] || DRINKS.soju;
+    return d.ml * d.abv * 0.789;          // 순수 알코올 g
+  }
+
+  function calcAll(input) {
+    var gender = (input.gender === "female") ? "female" : "male";
+    var drinkKey = DRINKS[input.drink] ? input.drink : "soju";
+    var d = DRINKS[drinkKey];
+
+    var days = clampNum(input.days, 0, 7, 0);
+    var glasses = clampNum(input.glasses, 0, 50, 0);
+    var price = clampNum(input.price, 0, 200000, 0);
+    var sleepH = clampNum(input.sleep, 0, 8, 0);
+
+    var gGlass = gramsPerGlass(drinkKey);
+    var stdGlass = gGlass / G_PER_STD;
+
+    var perSessionStd = stdGlass * glasses;
+    var perSessionGrams = gGlass * glasses;
+
+    var weeklyStd = perSessionStd * days;
+    var weeklyGrams = perSessionGrams * days;
+    var monthlyStd = weeklyStd * WEEKS_PER_MONTH;
+    var monthlyGrams = weeklyGrams * WEEKS_PER_MONTH;
+
+    var limit = LOW_RISK_WEEKLY[gender];
+    var ratio = limit > 0 ? weeklyStd / limit : 0;
+
+    var key;
+    if (weeklyStd <= 0) key = "none";
+    else if (ratio <= 1) key = "low";
+    else if (ratio <= 2) key = "mid";
+    else if (ratio <= 3) key = "high";
+    else key = "vhigh";
+
+    var monthlySpend = price * glasses * days * WEEKS_PER_MONTH;
+    var monthlyKcal = monthlyGrams * KCAL_PER_G;
+    var monthlySleep = sleepH * days * WEEKS_PER_MONTH;
+    var monthlyDeep = monthlySleep * DEEP_SHARE;
+
+    var saveWonYear = monthlySpend * 12 * 0.5;
+    var saveSleepYear = monthlySleep * 12 * 0.5;
+    var saveKcalYear = monthlyKcal * 12 * 0.5;
+
+    return {
+      gender: gender,
+      drinkKey: drinkKey,
+      drinkName: d.name,
+      days: days,
+      glasses: glasses,
+      price: price,
+      sleepH: sleepH,
+
+      gGlass: gGlass,
+      stdGlass: stdGlass,
+      perSessionStd: perSessionStd,
+      perSessionGrams: perSessionGrams,
+
+      weeklyStd: weeklyStd,
+      weeklyGrams: weeklyGrams,
+      monthlyStd: monthlyStd,
+      monthlyGrams: monthlyGrams,
+
+      limit: limit,
+      limitGrams: limit * G_PER_STD,
+      ratio: ratio,
+      riskKey: key,
+      riskLabel: RISK_TEXT[key].label,
+      riskLevel: RISK_TEXT[key].level,
+      isBinge: perSessionStd >= BINGE_LIMIT[gender],
+
+      monthlySpend: monthlySpend,
+      yearlySpend: monthlySpend * 12,
+      monthlyKcal: monthlyKcal,
+      bowls: monthlyKcal / KOREAN_BOWL_KCAL,
+      monthlySleep: monthlySleep,
+      monthlyDeep: monthlyDeep,
+
+      saveWonYear: saveWonYear,
+      saveSleepYear: saveSleepYear,
+      saveKcalYear: saveKcalYear,
+      saveKgYear: saveKcalYear / KCAL_PER_KG
+    };
+  }
+
+  /* ── 화면 반영 ─────────────────────────────────────────── */
+  function el(id) { return document.getElementById(id); }
+
+  function readInput() {
+    var g = el("gender"), dr = el("drink"), dy = el("days"), gl = el("glasses"),
+        pr = el("price"), sl = el("sleep");
+    return {
+      gender: g ? g.value : "male",
+      drink: dr ? dr.value : "soju",
+      days: dy ? dy.value : 0,
+      glasses: gl ? gl.value : 0,
+      price: pr ? pr.value : 0,
+      sleep: sl ? sl.value : 0
+    };
+  }
+
+  function setText(id, txt) {
+    var node = el(id);
+    if (node) node.textContent = txt;
+  }
+
+  function setBadge(res) {
+    var node = el("outRiskBadge");
+    if (!node) return;
+    if (node.className && node.className.indexOf) {
+      node.className = "badge " + res.riskLevel;
+    }
+    node.textContent = res.riskLabel;
+  }
+
+  function riskNote(res) {
+    if (res.riskKey === "none") {
+      return "이번 주 기록된 음주가 없습니다.";
+    }
+    var over = res.weeklyStd - res.limit;
+    var pct = Math.round(res.ratio * 100);
+    if (res.riskKey === "low") {
+      return "저위험 상한 " + res.limit + "잔의 " + pct + "% 수준입니다.";
+    }
+    return "저위험 상한 " + res.limit + "잔보다 " + num(over, 1) + "잔(" + pct + "%) 많습니다.";
+  }
+
+  function bingeNote(res) {
+    if (res.perSessionStd <= 0) return "";
+    if (res.isBinge) {
+      return "한 번에 " + num(res.perSessionStd, 1) + "잔 = 폭음 기준(" +
+        BINGE_LIMIT[res.gender] + "잔)을 넘습니다. 잔수를 나눠 보세요.";
+    }
+    return "한 번에 " + num(res.perSessionStd, 1) + "잔 = 폭음 기준(" +
+      BINGE_LIMIT[res.gender] + "잔) 아래입니다.";
+  }
+
+  function render(res) {
+    setText("outStdWeekly", num(res.weeklyStd, 1));
+    setText("outStdGrams",
+      "순수 알코올 " + num(res.weeklyGrams) + "g · 한 달 " + num(res.monthlyStd, 1) + "잔");
+    setBadge(res);
+    setText("outRiskNote", riskNote(res));
+    setText("outBinge", bingeNote(res));
+
+    setText("outSpendMonth", won(res.monthlySpend));
+    setText("outSpendYear", "연 " + won(res.yearlySpend));
+    setText("outKcalMonth", num(Math.round(res.monthlyKcal)) + "kcal");
+    setText("outRice", "밥 " + num(res.bowls, 1) + "공기");
+    setText("outSleepMonth", num(res.monthlySleep, 1) + "시간");
+    setText("outDeepMonth", "깊은잠 " + num(res.monthlyDeep, 1) + "시간");
+    setText("outPerSession", num(res.perSessionStd, 1) + "잔");
+    setText("outPerSessionG", "알코올 " + num(res.perSessionGrams) + "g");
+
+    setText("outSaveYear", won(res.saveWonYear));
+    setText("outSaveSleep", "되찾는 잠 " + num(res.saveSleepYear) + "시간 (깊은잠 " +
+      num(res.saveSleepYear * DEEP_SHARE) + "시간)");
+    setText("outSaveKcal", "덜 먹는 칼로리 " + num(Math.round(res.saveKcalYear)) +
+      "kcal (약 " + num(res.saveKgYear, 1) + "kg)");
+
+    drawCard(res);
+  }
+
+  /* ── 결과 카드 모델 (문구는 여기서만 만듭니다) ────────────── */
+  function buildCardModel(res) {
+    return {
+      eyebrow: "음주·수면 리셋 계산기",
+      title: "이번 주 내 술, 숫자로 보면",
+      big: num(res.weeklyStd, 1) + "잔",
+      bigUnit: "표준잔 / 주 (10g)",
+      badge: res.riskLabel,
+      rows: [
+        ["한 달 술값", won(res.monthlySpend)],
+        ["한 달 칼로리", num(Math.round(res.monthlyKcal)) + "kcal"],
+        ["한 달 잃은 잠", num(res.monthlySleep, 1) + "시간"],
+        ["절반만 줄이면 1년", won(res.saveWonYear)]
+      ],
+      foot: "추정치 · 운전 판단과 진단에 쓰지 않습니다",
+      tag: "무료 계산기"
+    };
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawCard(res) {
+    var canvas = el("cardCanvas");
+    var note = el("cardNote");
+    if (!canvas || typeof canvas.getContext !== "function") return false;
+    var ctx;
+    try {
+      ctx = canvas.getContext("2d");
+    } catch (e) { ctx = null; }
+    if (!ctx) {
+      if (note) note.textContent = "이 브라우저에서는 카드 이미지 만들기가 지원되지 않습니다. 화면을 캡처해 주세요.";
+      return false;
+    }
+
+    var m = buildCardModel(res);
+    var W = canvas.width, H = canvas.height;
+    var F = '-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+
+    ctx.fillStyle = "#0b1220";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#fbbf24";
+    ctx.fillRect(0, 0, W, 12);
+    ctx.fillRect(0, H - 12, W, 12);
+
+    // eyebrow
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "700 34px " + F;
+    ctx.fillText(m.eyebrow, 84, 132);
+
+    // title
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "600 42px " + F;
+    ctx.fillText(m.title, 84, 210);
+
+    // big number
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 150px " + F;
+    ctx.fillText(m.big, 84, 390);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 36px " + F;
+    ctx.fillText(m.bigUnit, 92, 440);
+
+    // badge
+    var badgeColors = {
+      none: ["#334155", "#e2e8f0"], low: ["#064e3b", "#6ee7b7"], mid: ["#451a03", "#fbbf24"],
+      high: ["#4c0519", "#fda4af"], vhigh: ["#450a0a", "#fca5a5"]
+    };
+    var bc = badgeColors[res.riskLevel] || badgeColors.none;
+    ctx.font = "800 38px " + F;
+    var bw = ctx.measureText(m.badge).width + 64;
+    roundRect(ctx, 84, 486, bw, 76, 38);
+    ctx.fillStyle = bc[0];
+    ctx.fill();
+    ctx.fillStyle = bc[1];
+    ctx.fillText(m.badge, 116, 538);
+
+    // rows
+    var y = 660;
+    for (var i = 0; i < m.rows.length; i++) {
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(84, y - 44, W - 168, 2);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 34px " + F;
+      ctx.fillText(m.rows[i][0], 84, y + 26);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "800 44px " + F;
+      ctx.fillText(m.rows[i][1], W - 84, y + 26);
+      ctx.textAlign = "left";
+      y += 118;
+    }
+
+    // footer
+    ctx.fillStyle = "#64748b";
+    ctx.font = "600 28px " + F;
+    ctx.fillText(m.foot, 84, H - 96);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "800 28px " + F;
+    ctx.fillText(m.tag, W - 84, H - 96);
+    ctx.textAlign = "left";
+
+    if (note) {
+      note.textContent = "결과 카드는 인스타그램·카톡에 그대로 올릴 수 있는 1080×1350 이미지입니다.";
+    }
+    return true;
+  }
+
+  /* ── 카드 저장 ─────────────────────────────────────────── */
+  function saveCard() {
+    var canvas = el("cardCanvas");
+    var note = el("cardNote");
+    if (!canvas || typeof canvas.toDataURL !== "function") return;
+    var url;
+    try { url = canvas.toDataURL("image/png"); } catch (e) { url = null; }
+    if (!url) {
+      if (note) note.textContent = "카드 저장이 지원되지 않는 브라우저입니다. 길게 눌러 이미지로 저장해 주세요.";
+      return;
+    }
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "음주수면리셋_결과.png";
+    if (a.click) a.click();
+    if (note) note.textContent = "카드를 저장했습니다. 인스타그램·카톡에 붙여 넣어 보세요.";
+  }
+
+  function copyLink() {
+    var note = el("cardNote");
+    var text = (typeof location !== "undefined" && location.href) ? location.href : "";
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text);
+        if (note) note.textContent = "링크를 복사했습니다: " + text;
+        return;
+      }
+    } catch (e) { /* fall through */ }
+    if (note) note.textContent = "링크: " + text;
+  }
+
+  /* ── 입력 연결 ─────────────────────────────────────────── */
+  function applyPricePreset() {
+    var dr = el("drink"), basis = el("priceBasis"), pr = el("price");
+    if (!dr || !basis || !pr) return;
+    var d = DRINKS[dr.value] || DRINKS.soju;
+    pr.value = d.price[basis.value === "home" ? "home" : "out"];
+  }
+
+  function refresh() {
+    var res = calcAll(readInput());
+    var out = el("daysOut");
+    if (out) out.textContent = "주 " + num(res.days) + "일";
+    render(res);
+    return res;
+  }
+
+  function init() {
+    var ids = ["gender", "drink", "days", "glasses", "price", "sleep", "priceBasis"];
+    for (var i = 0; i < ids.length; i++) {
+      var node = el(ids[i]);
+      if (!node) continue;
+      if (node.addEventListener) {
+        node.addEventListener("input", refresh);
+        node.addEventListener("change", refresh);
+      }
+    }
+    var drinkNode = el("drink"), basisNode = el("priceBasis");
+    if (drinkNode && drinkNode.addEventListener) {
+      drinkNode.addEventListener("change", function () {
+        applyPricePreset();
+        refresh();
+      });
+    }
+    if (basisNode && basisNode.addEventListener) {
+      basisNode.addEventListener("change", function () {
+        applyPricePreset();
+        refresh();
+      });
+    }
+    var saveBtn = el("saveCardBtn");
+    if (saveBtn && saveBtn.addEventListener) saveBtn.addEventListener("click", saveCard);
+    var copyBtn = el("copyLinkBtn");
+    if (copyBtn && copyBtn.addEventListener) copyBtn.addEventListener("click", copyLink);
+    refresh();
+  }
+
+  // 테스트 하네스(quickjs)에서 내부 함수를 호출할 수 있게 노출합니다.
+  var API = {
+    DRINKS: DRINKS,
+    calcAll: calcAll,
+    buildCardModel: buildCardModel,
+    gramsPerGlass: gramsPerGlass,
+    render: render,
+    refresh: refresh,
+    init: init,
+    num: num,
+    won: won,
+    readInput: readInput,
+    constants: {
+      WEEKS_PER_MONTH: WEEKS_PER_MONTH,
+      DEEP_SHARE: DEEP_SHARE,
+      KCAL_PER_G: KCAL_PER_G,
+      G_PER_STD: G_PER_STD,
+      KOREAN_BOWL_KCAL: KOREAN_BOWL_KCAL,
+      LOW_RISK_WEEKLY: LOW_RISK_WEEKLY,
+      BINGE_LIMIT: BINGE_LIMIT
+    }
+  };
+  if (typeof window !== "undefined") window.ResetCalc = API;
+  if (typeof module !== "undefined" && module.exports) module.exports = API;
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
